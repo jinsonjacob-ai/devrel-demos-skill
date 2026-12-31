@@ -1,11 +1,10 @@
 ---
 name: repo-walkthrough
 description: >-
-  Generate an interactive codebase architecture graph website and optional
-  voice-narrated MP4 walkthrough video for any local, public GitHub, or
-  private GitHub repository. Use when the user asks to visualize a codebase,
-  build an interactive repo walkthrough website, or generate a walkthrough
-  video for a repository or git diff.
+  Visualize a repository or git diff with an interactive architecture website,
+  a Mermaid sequence diagram, and optional narrated video. Use for codebase
+  walkthroughs, onboarding, or requests to diagram the order of calls and
+  events in an operation.
 compatibility: >-
   Website mode requires Python 3, Node.js 20.11+, and a browser, with an
   optional GEMINI_API_KEY for Gemini TTS audio. Website and video mode
@@ -19,8 +18,8 @@ metadata:
 # Repo Walkthrough Skill
 
 Turn any repository (local directory, public GitHub repo, private GitHub repo,
-or git diff) into an interactive architecture graph website and an optional
-voice-narrated MP4 walkthrough video.
+or git diff) into an interactive architecture graph website, a Mermaid
+sequence diagram, and an optional voice-narrated MP4 walkthrough video.
 
 In all commands below, `<skill-dir>` refers to the directory containing this
 `SKILL.md` file, such as `<plugin-root>/skills/repo-walkthrough` when installed
@@ -31,7 +30,9 @@ copied as a standalone skill.
 ## Output Options
 
 Support two modes (ask the user which they want if not specified, or default to
-**Website** first and offer **Website + Video**):
+**Website** first and offer **Website + Video**). Both modes include a Mermaid
+sequence diagram in `diagrams.md`. For a sequence-diagram-only request, analyze
+the source, then author the diagram and return it as Markdown.
 
 1.  **Option 1: Website (`--mode website`)**
     -   Generates a standalone interactive architecture viewer (`index.html` +
@@ -133,7 +134,26 @@ Follow the schema and coordinate grid in
             filename (e.g. `"03 vision extraction.sql"`, `"in route.ts"`) so the
             highlight switches right when the file is mentioned.
 
-### Step 3: Validate & Build (Website or Website + Video)
+### Step 3: Author the Sequence Diagram
+
+Choose one representative operation that starts at a verified entry point and
+ends at an observable result. For a diff, choose an affected operation and
+identify the revision shown. Trace the relevant call sites before authoring
+the diagram.
+
+- Use a fenced Mermaid `sequenceDiagram` block. Give actors and components
+  short aliases with descriptive labels. Avoid Mermaid keywords such as
+  `loop` and `end` as aliases, even when capitalized.
+- Show the trigger, call order, significant replies or callbacks, and the
+  result. Label each message with the operation and the payload when it
+  clarifies the handoff. Show `alt`, `opt`, or `loop` for branches or
+  repetition only when their behavior is verified in the source.
+- Add a sentence describing the scenario and source links for the key
+  transitions. Use revision-pinned links for GitHub when the commit is known.
+- Save the diagram in `diagrams.md` alongside `index.html` and `data.js`.
+  For a diagram-only request, return it inline unless the user asks for a file.
+
+### Step 4: Validate & Build (Website or Website + Video)
 
 Use [build_walkthrough.mjs](./scripts/build_walkthrough.mjs) to validate
 `data.js` and build `index.html` into `<out-dir>` (e.g. `/tmp/walkthrough-out`
@@ -155,3 +175,7 @@ node <skill-dir>/scripts/build_walkthrough.mjs \
   --mode video \
   --open
 ```
+
+Verify the diagram against the source call order and render it in a
+Mermaid-capable viewer when available. Return links to `index.html` and
+`diagrams.md` for the full walkthrough.

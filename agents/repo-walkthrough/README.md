@@ -16,6 +16,9 @@ repository were generated with
 
 ## Output Modes
 
+Both modes include a Mermaid sequence diagram in `diagrams.md`, which traces
+a representative operation through the code.
+
 1.  **Website (`--mode website`)**
     -   Generates an interactive web page where you can explore the repository's
         architecture layer by layer, click any file or connection to inspect its
